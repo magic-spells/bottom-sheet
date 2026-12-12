@@ -8,10 +8,11 @@ import {
 	SNAP_EPSILON,
 } from './snap-points.js';
 
-// PhysicsEngine integrates once per 60fps frame — its `velocity` is units per
-// frame, not per millisecond. DragGesture reports px/ms, so every release
-// velocity handed to the spring has to cross this scale first. Getting it wrong
-// is silent: the spring still runs, it just settles at ~17x the wrong speed.
+// PhysicsEngine solves the spring in closed form, independent of frame rate,
+// but its `velocity` is still units per 16.66ms frame, not per millisecond.
+// DragGesture reports px/ms, so every release velocity handed to the spring
+// has to cross this scale first. Getting it wrong is silent: the spring still
+// runs, it just settles at ~17x the wrong speed.
 const FRAME_MS = 16.66;
 
 // The tracker measures the last stretch of a finger that is already slowing
@@ -153,12 +154,12 @@ class BottomSheet extends HTMLElement {
 			.map(Number);
 
 		// Attraction pulls toward the snap; friction bleeds off the speed that
-		// pull builds. Raising both together is not a wash — friction is applied
-		// every frame and wins, so 0.065/0.30 damps harder than 0.034/0.22
-		// despite the stronger pull. A snap-to-snap move reaches the snap in
-		// ~270ms and overshoots ~2.4% of the gap it travelled, so the sheet
-		// arrives with a small bounce rather than easing to a dead stop.
-		const options = { attraction: 0.065, friction: 0.3 };
+		// pull builds. Friction alone sets how fast the bounce dies, but the
+		// overshoot depends on both, so raising attraction alone arrives sooner
+		// and springier. A snap-to-snap move reaches the snap in ~260ms and
+		// overshoots ~2.4% of the gap it travelled, so the sheet arrives with a
+		// small bounce rather than easing to a dead stop.
+		const options = { attraction: 0.059, friction: 0.31 };
 		if (Number.isFinite(attraction) && attraction > 0 && attraction < 1) {
 			options.attraction = attraction;
 		}

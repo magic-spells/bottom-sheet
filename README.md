@@ -150,10 +150,12 @@ It applies **only** to a settle onto a snap. Opening, closing, drag dismissal, a
 
 | Value | Default | Effect |
 | --- | --- | --- |
-| Attraction | `0.065` | Pull toward the snap. Governs arrival time and overshoot, trading almost linearly between them: `0.053` reaches the snap in about 383ms and drifts 0.7% past it, the default in about 267ms and 2.4%, `0.08` in about 200ms and 5% |
-| Friction | `0.3` | Bleeds off the speed attraction builds. Governs how quickly the bounce decays |
+| Attraction | `0.059` | Pull toward the snap. Governs arrival time and overshoot, trading one for the other: `0.053` reaches the snap in about 307ms and drifts 1.4% past it, the default in about 260ms and 2.4%, `0.08` in about 180ms and 6.5% |
+| Friction | `0.31` | Bleeds off the speed attraction builds. Governs how quickly the bounce decays |
 
-Both must be greater than 0 and less than 1. Anything else falls back to its default independently, so `spring="0.08"` retunes attraction and leaves friction alone. The two are not separable in practice — friction is applied every frame and dominates, so raising both together damps *harder*, not less.
+Both must be greater than 0 and less than 1. Anything else falls back to its default independently, so `spring="0.08"` retunes attraction and leaves friction alone. The two are not separable in practice — friction alone sets how fast the bounce dies away, but overshoot depends on both, so raising attraction without raising friction arrives sooner and springier.
+
+Since 2.0.3 the spring is solved exactly rather than stepped once per frame, so it feels the same at any refresh rate; the defaults were retuned to keep their feel, but an explicit `spring` value carried over from 2.0.2 now reaches the snap sooner and overshoots further (`0.065,0.3`, the old default, roughly doubles its overshoot to 4.6%).
 
 Overshoot is a share of the distance travelled, so a longer settle drifts further past the snap. Check that your tallest snap still clears the viewport before reaching for a higher attraction.
 
