@@ -1,4 +1,4 @@
-# Bottom Sheet Web Component
+# @magic-spells/bottom-sheet
 
 Accessible bottom-sheet custom elements built on `@magic-spells/dialog-panel`. The sheet keeps modal behavior in the native `<dialog>` layer and adds Pointer Events dragging, velocity dismissal, scroll-aware gesture policy, and safe-area spacing.
 
@@ -150,10 +150,12 @@ It applies **only** to a settle onto a snap. Opening, closing, drag dismissal, a
 
 | Value | Default | Effect |
 | --- | --- | --- |
-| Attraction | `0.065` | Pull toward the snap. Governs arrival time and overshoot, trading almost linearly between them: `0.053` reaches the snap in about 383ms and drifts 0.7% past it, the default in about 267ms and 2.4%, `0.08` in about 200ms and 5% |
-| Friction | `0.3` | Bleeds off the speed attraction builds. Governs how quickly the bounce decays |
+| Attraction | `0.059` | Pull toward the snap. Governs arrival time and overshoot, trading one for the other: `0.053` reaches the snap in about 307ms and drifts 1.4% past it, the default in about 260ms and 2.4%, `0.08` in about 180ms and 6.5% |
+| Friction | `0.31` | Bleeds off the speed attraction builds. Governs how quickly the bounce decays |
 
-Both must be greater than 0 and less than 1. Anything else falls back to its default independently, so `spring="0.08"` retunes attraction and leaves friction alone. The two are not separable in practice — friction is applied every frame and dominates, so raising both together damps *harder*, not less.
+Both must be greater than 0 and less than 1. Anything else falls back to its default independently, so `spring="0.08"` retunes attraction and leaves friction alone. The two are not separable in practice — friction alone sets how fast the bounce dies away, but overshoot depends on both, so raising attraction without raising friction arrives sooner and springier.
+
+Since 2.1.0 the spring is solved exactly rather than stepped once per frame, so it feels the same at any refresh rate; the defaults were retuned to keep their feel, but an explicit `spring` value carried over from 2.0.2 now reaches the snap sooner and overshoots further (`0.065,0.3`, the old default, roughly doubles its overshoot to 4.6%).
 
 Overshoot is a share of the distance travelled, so a longer settle drifts further past the snap. Check that your tallest snap still clears the viewport before reaching for a higher attraction.
 
@@ -214,6 +216,38 @@ Set these on `:root`, a panel, or another ancestor.
 | `--bs-transition-timing` | `cubic-bezier(0.32, 0.72, 0, 1)` | Transition timing function. Decelerate-only by default: every transition follows a release or a deliberate trigger, so it starts at speed and settles rather than easing in from rest |
 | `--bs-overlay-background` | `rgba(0, 0, 0, 0.5)` | Backdrop fill |
 | `--bs-overlay-blur` | `5px` | Backdrop blur |
+
+### Backdrop progress
+
+The overlay fades with the sheet as you drag it away, and the component publishes
+that number so you can drive your own effects from it.
+
+| Property | Range | Description |
+| --- | --- | --- |
+| `--bs-backdrop-progress` | `1` → `0` | **Written by the component; do not set it.** How much of the sheet is still on screen. Set on the `<dialog-panel>`, so it is readable from the `<dialog-backdrop>` overlay and from anything inside the sheet |
+
+It tracks the **dismissal**, not the drag. On a sheet with `snap-points` it stays
+at `1` for all snap-to-snap travel — shrinking from `90` to `40` is a resize, not
+a departure — and only starts falling once the sheet drops below the *shortest*
+snap and begins leaving the viewport. A sheet with no snap points has no resize
+to do, so its whole downward drag counts. Upward rubber-band overscroll never
+lightens the overlay.
+
+The token is only present while it is below `1`; the rest of the time the
+component removes it and the `var()` fallback of `1` stands in, which is what
+keeps a snap-to-snap drag from invalidating the sheet's subtree on every frame.
+So always read it with that fallback:
+
+```css
+/* Fade the sheet's own content out as it leaves, leaving the panel behind */
+dialog-panel:has(bottom-sheet) > dialog bottom-sheet-content {
+	opacity: var(--bs-backdrop-progress, 1);
+}
+```
+
+The overlay itself is painted on `<dialog-backdrop>` — the one overlay surface
+across the whole component family, shared with `dialog-panel` and `sheet`. Style
+it there and nowhere else; `dialog::backdrop` is kept transparent on every panel.
 
 ```css
 :root {

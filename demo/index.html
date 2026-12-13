@@ -72,11 +72,12 @@
 			}
 
 			/* ------------------------------------------------
-			   Frosted-glass scrim (demo-only — matches the
-			   dialog-panel demo; consumers can layer the same
-			   noise + saturate onto the ::backdrop scrim)
+			   Frosted-glass overlay (demo-only — matches the
+			   dialog-panel demo; consumers layer the same noise
+			   + saturate onto <dialog-backdrop>, which is the
+			   one overlay surface across the whole family)
 			------------------------------------------------ */
-			dialog-panel:has(bottom-sheet) > dialog::backdrop {
+			dialog-panel:has(bottom-sheet) > dialog-backdrop {
 				backdrop-filter: blur(var(--bs-overlay-blur)) saturate(115%);
 				-webkit-backdrop-filter: blur(var(--bs-overlay-blur)) saturate(115%);
 				background-image: url('./bg-noise.png');
@@ -1527,13 +1528,13 @@ sheet.maxDisplayWidth = Infinity;</pre>
 					</label>
 					<label class="theme-row">
 						<span class="theme-label">· attraction</span>
-						<input type="range" id="theme-attraction" min="5" max="200" step="1" value="65" />
-						<span class="theme-value">0.065</span>
+						<input type="range" id="theme-attraction" min="5" max="200" step="1" value="59" />
+						<span class="theme-value">0.059</span>
 					</label>
 					<label class="theme-row">
 						<span class="theme-label">· friction</span>
-						<input type="range" id="theme-friction" min="5" max="90" step="1" value="30" />
-						<span class="theme-value">0.30</span>
+						<input type="range" id="theme-friction" min="5" max="90" step="1" value="31" />
+						<span class="theme-value">0.31</span>
 					</label>
 				</div>
 				<div class="stage stage-row">
@@ -1842,6 +1843,20 @@ sheet.hide();</pre>
 						<div><code>--bs-overlay-blur</code></div>
 						<div><code>5px</code></div>
 						<div>Backdrop blur radius.</div>
+					</div>
+					<div class="ref-row">
+						<div><code>--bs-backdrop-progress</code></div>
+						<div><code>1</code> → <code>0</code></div>
+						<div>
+							<strong>Written by the component — do not set it.</strong> How much of the sheet is
+							still on screen, published on the <code>&lt;dialog&gt;</code> so the
+							<code>::backdrop</code> and anything inside the sheet can read it. It tracks the
+							<em>dismissal</em>, not the drag: with <code>snap-points</code> it holds at
+							<code>1</code> through every snap-to-snap resize and only falls once the sheet drops
+							below the shortest snap and starts leaving the viewport. Upward overscroll never
+							lightens it. Absent whenever it would be <code>1</code>, so always read it as
+							<code>var(--bs-backdrop-progress, 1)</code>.
+						</div>
 					</div>
 				</div>
 
