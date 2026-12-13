@@ -1,6 +1,6 @@
 {
 	"name": "@magic-spells/bottom-sheet",
-	"version": "2.0.3",
+	"version": "2.1.0",
 	"description": "Bottom sheet web component powered by dialog-panel.",
 	"author": "Cory Schulz",
 	"license": "MIT",

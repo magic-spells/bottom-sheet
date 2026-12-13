@@ -155,7 +155,7 @@ It applies **only** to a settle onto a snap. Opening, closing, drag dismissal, a
 
 Both must be greater than 0 and less than 1. Anything else falls back to its default independently, so `spring="0.08"` retunes attraction and leaves friction alone. The two are not separable in practice — friction alone sets how fast the bounce dies away, but overshoot depends on both, so raising attraction without raising friction arrives sooner and springier.
 
-Since 2.0.3 the spring is solved exactly rather than stepped once per frame, so it feels the same at any refresh rate; the defaults were retuned to keep their feel, but an explicit `spring` value carried over from 2.0.2 now reaches the snap sooner and overshoots further (`0.065,0.3`, the old default, roughly doubles its overshoot to 4.6%).
+Since 2.1.0 the spring is solved exactly rather than stepped once per frame, so it feels the same at any refresh rate; the defaults were retuned to keep their feel, but an explicit `spring` value carried over from 2.0.2 now reaches the snap sooner and overshoots further (`0.065,0.3`, the old default, roughly doubles its overshoot to 4.6%).
 
 Overshoot is a share of the distance travelled, so a longer settle drifts further past the snap. Check that your tallest snap still clears the viewport before reaching for a higher attraction.
 
